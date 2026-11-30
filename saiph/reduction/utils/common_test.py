@@ -137,10 +137,11 @@ def test_get_dummies_mapping_keeps_the_order_and_the_ambiguous_prefixes() -> Non
 def test_get_dummies_mapping_reads_the_dummies_once() -> None:
     """Thousands of columns and of dummies cost their sum, not their product."""
     sep = DUMMIES_SEPARATOR
-    columns = [f"col{i}" for i in range(3000)]
-    dummy_columns = [f"col{i}{sep}{m}" for i in range(3000) for m in range(3)]
+    nb_columns, nb_modalities = 3000, 3
+    columns = [f"col{i}" for i in range(nb_columns)]
+    dummy_columns = [f"col{i}{sep}{m}" for i in range(nb_columns) for m in range(nb_modalities)]
 
     result = get_dummies_mapping(columns, dummy_columns)
 
-    assert len(result) == 3000
-    assert all(len(dummies) == 3 for dummies in result.values())
+    assert len(result) == nb_columns
+    assert all(len(dummies) == nb_modalities for dummies in result.values())

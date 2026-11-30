@@ -68,8 +68,8 @@ def get_dummies_mapping(columns: list[str], dummy_columns: list[str]) -> dict[st
     """Get mapping between original column and all dummy columns.
 
     A dummy column belongs to every column whose name, followed by the separator, starts its
-    own name, in the order of `dummy_columns`. The dummy columns are read once: a column of
-    thousands of modalities and thousands of columns no longer cost their product.
+    own name, in the order of `dummy_columns`. The dummy columns are read once: thousands of
+    columns and thousands of dummy columns cost their sum, not their product.
     """
     mapping: dict[str, list[str]] = OrderedDict((col, []) for col in columns)
     prefixes = {f"{col}{DUMMIES_SEPARATOR}": col for col in columns}

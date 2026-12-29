@@ -269,7 +269,8 @@ def test_get_variable_contributions_sum_is_100_with_col_weights_random_famd(
     assert_series_equal(summed_contributions, pd.Series([100.0] * 3), check_index=False)
 
 
-def test_get_variable_contributions_with_constant_variable() -> None:
+@pytest.mark.parametrize("explode", [False, True])
+def test_get_variable_contributions_with_constant_variable(explode: bool) -> None:
     """Ensure it handles a constant variable in the df, hence with a null eigenvalue."""
     df = pd.DataFrame(
         {
@@ -281,9 +282,13 @@ def test_get_variable_contributions_with_constant_variable() -> None:
     )
     _, model = fit_transform(df, nf=None)
 
-    contributions, _ = get_variable_contributions(model, df, explode=False)
+    contributions, _ = get_variable_contributions(model, df, explode=explode)
 
     assert np.isfinite(contributions).all().all()
+    assert (contributions.loc["quantitative_constant_var"] == 0).all()
+    # The three non-null dimensions still have a full set of contributions.
+    assert_allclose(contributions.iloc[:, :3].sum(axis=0), 100)
+    assert_allclose(contributions.loc["quantitative_var", "Dim. 1"], 50)
 
 
 def test_transform_famd_absent_categories_no_performance_warning() -> None:

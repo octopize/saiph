@@ -339,6 +339,12 @@ def _compute_contributions(
     raw_contributions = (U * s) ** 2 / eig_without_zeros
 
     raw_contributions = raw_contributions * model.column_weights[:, np.newaxis]
+    # Near-null singular directions can give constant columns arbitrary loadings.
+    # Exclude them before normalizing so the other variables retain their shares.
+    if model.std is not None:
+        constant = model.std.index[model.std == 0]
+        raw_contributions[pd.Index(column_names).isin(constant)] = 0
+
     summed_contributions: NDArray[np.float64] = np.array(raw_contributions.sum(axis=0))
 
     # Remove zeros to avoid division by zero when a df contains a constant variable

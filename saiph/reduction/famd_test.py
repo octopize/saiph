@@ -269,7 +269,8 @@ def test_get_variable_contributions_sum_is_100_with_col_weights_random_famd(
     assert_series_equal(summed_contributions, pd.Series([100.0] * 3), check_index=False)
 
 
-def test_get_variable_contributions_with_constant_variable() -> None:
+@pytest.mark.parametrize("explode", [False, True])
+def test_get_variable_contributions_with_constant_variable(explode: bool) -> None:
     """Ensure it handles a constant variable in the df, hence with a null eigenvalue."""
     df = pd.DataFrame(
         {
@@ -281,9 +282,21 @@ def test_get_variable_contributions_with_constant_variable() -> None:
     )
     _, model = fit_transform(df, nf=None)
 
-    contributions, _ = get_variable_contributions(model, df, explode=False)
+    contributions, _ = get_variable_contributions(model, df, explode=explode)
 
     assert np.isfinite(contributions).all().all()
+    assert (contributions.loc["quantitative_constant_var"] == 0).all()
+    assert contributions.loc["quantitative_var", "Dim. 1"] > 0
+
+
+def test_only_varying_variable_has_full_contribution() -> None:
+    """A single varying input accounts for the entire first dimension."""
+    df = pd.DataFrame({"constant": [1] * 4, "varying": [1, 2, 3, 4], "label": ["a"] * 4})
+    _, model = fit_transform(df, nf=1)
+
+    contributions, _ = get_variable_contributions(model, df, explode=False)
+
+    assert contributions["Dim. 1"].to_dict() == {"constant": 0, "varying": 100, "label": 0}
 
 
 def test_transform_famd_absent_categories_no_performance_warning() -> None:

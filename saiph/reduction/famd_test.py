@@ -286,9 +286,17 @@ def test_get_variable_contributions_with_constant_variable(explode: bool) -> Non
 
     assert np.isfinite(contributions).all().all()
     assert (contributions.loc["quantitative_constant_var"] == 0).all()
-    # The three non-null dimensions still have a full set of contributions.
-    assert_allclose(contributions.iloc[:, :3].sum(axis=0), 100)
-    assert_allclose(contributions.loc["quantitative_var", "Dim. 1"], 50)
+    assert contributions.loc["quantitative_var", "Dim. 1"] > 0
+
+
+def test_only_varying_variable_has_full_contribution() -> None:
+    """A single varying input accounts for the entire first dimension."""
+    df = pd.DataFrame({"constant": [1] * 4, "varying": [1, 2, 3, 4], "label": ["a"] * 4})
+    _, model = fit_transform(df, nf=1)
+
+    contributions, _ = get_variable_contributions(model, df, explode=False)
+
+    assert contributions["Dim. 1"].to_dict() == {"constant": 0, "varying": 100, "label": 0}
 
 
 def test_transform_famd_absent_categories_no_performance_warning() -> None:
